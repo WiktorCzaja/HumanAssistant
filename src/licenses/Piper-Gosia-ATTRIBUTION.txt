@@ -1,0 +1,15 @@
+﻿Piper voice: pl_PL-gosia-medium
+Source: https://huggingface.co/rhasspy/piper-voices
+Dataset: OHF-Voice voice-datasets (CC0)
+https://github.com/OHF-Voice/voice-datasets
+Base model: hifi_tts_92
+Speaker: Cori Samuel, LibriVox reader 92
+Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA Corporation
+Authors: Bakhturina, Lavrukhin, Ginsburg and Zhang
+https://www.openslr.org/109/
+https://arxiv.org/abs/2104.01497
+Dataset license: CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Model fine-tuned from hifi_tts_92 by upstream contributors.
+Model weights redistribution rights require separate confirmation.
+Human Assistant distributes the application code under GPL-3.0-or-later.

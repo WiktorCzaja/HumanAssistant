@@ -1,0 +1,242 @@
+[
+  [
+    "index",
+    "idx_care_contacts_profile_id",
+    "care_contacts",
+    "CREATE INDEX idx_care_contacts_profile_id ON care_contacts(profile_id)"
+  ],
+  [
+    "index",
+    "idx_care_history_profile_id",
+    "care_history",
+    "CREATE INDEX idx_care_history_profile_id ON care_history(profile_id)"
+  ],
+  [
+    "index",
+    "idx_care_history_task_id",
+    "care_history",
+    "CREATE INDEX idx_care_history_task_id ON care_history(task_id)"
+  ],
+  [
+    "index",
+    "idx_care_notes_profile_id",
+    "care_notes",
+    "CREATE INDEX idx_care_notes_profile_id ON care_notes(profile_id)"
+  ],
+  [
+    "index",
+    "idx_care_schedule_next_reminder_at",
+    "care_schedule",
+    "CREATE INDEX idx_care_schedule_next_reminder_at ON care_schedule(next_reminder_at)"
+  ],
+  [
+    "index",
+    "idx_care_schedule_profile_id",
+    "care_schedule",
+    "CREATE INDEX idx_care_schedule_profile_id ON care_schedule(profile_id)"
+  ],
+  [
+    "index",
+    "idx_care_schedule_task_id",
+    "care_schedule",
+    "CREATE INDEX idx_care_schedule_task_id ON care_schedule(task_id)"
+  ],
+  [
+    "index",
+    "idx_care_tasks_profile_id",
+    "care_tasks",
+    "CREATE INDEX idx_care_tasks_profile_id ON care_tasks(profile_id)"
+  ],
+  [
+    "index",
+    "idx_general_reminders_schedule",
+    "general_reminders",
+    "CREATE INDEX idx_general_reminders_schedule\n                ON general_reminders(\n                    scheduled_date,\n                    scheduled_time,\n                    status\n                )\n            "
+  ],
+  [
+    "index",
+    "idx_health_journal_date",
+    "health_journal",
+    "CREATE INDEX idx_health_journal_date\n                ON health_journal(entry_date, entry_type)\n            "
+  ],
+  [
+    "index",
+    "idx_health_measurements_type_date",
+    "health_measurements",
+    "CREATE INDEX idx_health_measurements_type_date\n                ON health_measurements(\n                    measurement_type,\n                    measured_at\n                )\n            "
+  ],
+  [
+    "index",
+    "idx_history_date",
+    "medication_history",
+    "CREATE INDEX idx_history_date\n                ON medication_history(scheduled_date)\n            "
+  ],
+  [
+    "index",
+    "idx_reminders_date_status",
+    "medication_reminders",
+    "CREATE INDEX idx_reminders_date_status\n                ON medication_reminders(\n                    scheduled_date,\n                    status\n                )\n            "
+  ],
+  [
+    "index",
+    "sqlite_autoindex_care_contacts_1",
+    "care_contacts",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_care_history_1",
+    "care_history",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_care_notes_1",
+    "care_notes",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_care_profiles_1",
+    "care_profiles",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_care_schedule_1",
+    "care_schedule",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_care_tasks_1",
+    "care_tasks",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_care_tasks_2",
+    "care_tasks",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_documents_1",
+    "documents",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_medication_history_1",
+    "medication_history",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_medication_reminders_1",
+    "medication_reminders",
+    null
+  ],
+  [
+    "index",
+    "sqlite_autoindex_medication_schedule_1",
+    "medication_schedule",
+    null
+  ],
+  [
+    "table",
+    "care_contacts",
+    "care_contacts",
+    "CREATE TABLE care_contacts (\n                    id TEXT PRIMARY KEY NOT NULL,\n                    profile_id TEXT NOT NULL,\n                    encrypted_data BLOB NOT NULL\n                        CHECK(length(encrypted_data) >= 34),\n                    FOREIGN KEY(profile_id)\n                        REFERENCES care_profiles(id)\n                        ON DELETE RESTRICT\n                )"
+  ],
+  [
+    "table",
+    "care_history",
+    "care_history",
+    "CREATE TABLE care_history (\n                    id TEXT PRIMARY KEY NOT NULL,\n                    profile_id TEXT NOT NULL,\n                    task_id TEXT NOT NULL,\n                    encrypted_data BLOB NOT NULL\n                        CHECK(length(encrypted_data) >= 34),\n                    FOREIGN KEY(task_id, profile_id)\n                        REFERENCES care_tasks(id, profile_id)\n                        ON DELETE RESTRICT\n                )"
+  ],
+  [
+    "table",
+    "care_notes",
+    "care_notes",
+    "CREATE TABLE care_notes (\n                    id TEXT PRIMARY KEY NOT NULL,\n                    profile_id TEXT NOT NULL,\n                    encrypted_data BLOB NOT NULL\n                        CHECK(length(encrypted_data) >= 34),\n                    FOREIGN KEY(profile_id)\n                        REFERENCES care_profiles(id)\n                        ON DELETE RESTRICT\n                )"
+  ],
+  [
+    "table",
+    "care_profiles",
+    "care_profiles",
+    "CREATE TABLE care_profiles (\n                    id TEXT PRIMARY KEY NOT NULL,\n                    vault_id INTEGER NOT NULL DEFAULT 1\n                        CHECK(vault_id = 1),\n                    encrypted_data BLOB NOT NULL\n                        CHECK(length(encrypted_data) >= 34),\n                    FOREIGN KEY(vault_id)\n                        REFERENCES document_vault(id)\n                        ON DELETE RESTRICT\n                )"
+  ],
+  [
+    "table",
+    "care_schedule",
+    "care_schedule",
+    "CREATE TABLE care_schedule (\n                    id TEXT PRIMARY KEY NOT NULL,\n                    profile_id TEXT NOT NULL,\n                    task_id TEXT NOT NULL,\n                    encrypted_data BLOB NOT NULL\n                        CHECK(length(encrypted_data) >= 34),\n                    next_reminder_at TEXT,\n                    reminder_enabled INTEGER NOT NULL DEFAULT 0\n                        CHECK(reminder_enabled IN (0, 1)),\n                    FOREIGN KEY(task_id, profile_id)\n                        REFERENCES care_tasks(id, profile_id)\n                        ON DELETE RESTRICT\n                )"
+  ],
+  [
+    "table",
+    "care_tasks",
+    "care_tasks",
+    "CREATE TABLE care_tasks (\n                    id TEXT PRIMARY KEY NOT NULL,\n                    profile_id TEXT NOT NULL,\n                    encrypted_data BLOB NOT NULL\n                        CHECK(length(encrypted_data) >= 34),\n                    FOREIGN KEY(profile_id)\n                        REFERENCES care_profiles(id)\n                        ON DELETE RESTRICT,\n                    UNIQUE(id, profile_id)\n                )"
+  ],
+  [
+    "table",
+    "document_vault",
+    "document_vault",
+    "CREATE TABLE document_vault (\n                    id INTEGER PRIMARY KEY\n                        CHECK(id = 1),\n\n                    version INTEGER NOT NULL\n                        CHECK(version = 1),\n\n                    salt BLOB NOT NULL\n                        CHECK(length(salt) = 32),\n\n                    password_wrapped_key BLOB NOT NULL\n                        CHECK(length(password_wrapped_key) = 66),\n\n                    recovery_wrapped_key BLOB NOT NULL\n                        CHECK(length(recovery_wrapped_key) = 66)\n                , key_check BLOB\n                    NOT NULL DEFAULT X''\n                    CHECK(length(key_check) = 67))"
+  ],
+  [
+    "table",
+    "documents",
+    "documents",
+    "CREATE TABLE documents (\n                    id TEXT PRIMARY KEY NOT NULL,\n\n                    vault_id INTEGER NOT NULL DEFAULT 1\n                        CHECK(vault_id = 1),\n\n                    encrypted_metadata BLOB NOT NULL\n                        CHECK(length(encrypted_metadata) >= 34),\n\n                    encrypted_content BLOB NOT NULL\n                        CHECK(length(encrypted_content) >= 34),\n\n                    FOREIGN KEY(vault_id)\n                        REFERENCES document_vault(id)\n                        ON DELETE RESTRICT\n                )"
+  ],
+  [
+    "table",
+    "general_reminders",
+    "general_reminders",
+    "CREATE TABLE general_reminders (\n                    id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    title TEXT NOT NULL,\n                    description TEXT NOT NULL DEFAULT '',\n                    category TEXT NOT NULL DEFAULT 'inne',\n                    scheduled_date TEXT NOT NULL,\n                    scheduled_time TEXT NOT NULL,\n                    active INTEGER NOT NULL DEFAULT 1\n                        CHECK(active IN (0, 1)),\n                    status TEXT NOT NULL DEFAULT 'pending'\n                        CHECK(status IN (\n                            'pending',\n                            'shown',\n                            'snoozed',\n                            'dismissed',\n                            'completed'\n                        )),\n                    snoozed_until TEXT,\n                    shown_at TEXT,\n                    completed_at TEXT,\n                    created_at TEXT NOT NULL\n                        DEFAULT CURRENT_TIMESTAMP,\n                    updated_at TEXT NOT NULL\n                        DEFAULT CURRENT_TIMESTAMP\n                )"
+  ],
+  [
+    "table",
+    "health_journal",
+    "health_journal",
+    "CREATE TABLE health_journal (\n                    id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    entry_type TEXT NOT NULL\n                        CHECK(entry_type IN (\n                            'wellbeing',\n                            'sleep',\n                            'symptoms'\n                        )),\n                    entry_date TEXT NOT NULL,\n                    rating INTEGER\n                        CHECK(rating BETWEEN 1 AND 10),\n                    duration_minutes INTEGER\n                        CHECK(duration_minutes >= 0),\n                    description TEXT NOT NULL DEFAULT '',\n                    created_at TEXT NOT NULL\n                        DEFAULT CURRENT_TIMESTAMP\n                )"
+  ],
+  [
+    "table",
+    "health_measurements",
+    "health_measurements",
+    "CREATE TABLE health_measurements (\n                    id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    measurement_type TEXT NOT NULL\n                        CHECK(measurement_type IN (\n                            'blood_pressure',\n                            'pulse',\n                            'glucose',\n                            'weight',\n                            'height',\n                            'spo2',\n                            'temperature'\n                        )),\n                    value REAL NOT NULL,\n                    second_value REAL,\n                    unit TEXT NOT NULL,\n                    measured_at TEXT NOT NULL,\n                    notes TEXT NOT NULL DEFAULT '',\n                    created_at TEXT NOT NULL\n                        DEFAULT CURRENT_TIMESTAMP\n                )"
+  ],
+  [
+    "table",
+    "medication_history",
+    "medication_history",
+    "CREATE TABLE medication_history (\n                    id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    medication_id INTEGER NOT NULL,\n                    medication_name TEXT NOT NULL,\n                    strength TEXT NOT NULL DEFAULT '',\n                    dosage TEXT NOT NULL,\n                    scheduled_date TEXT NOT NULL,\n                    scheduled_time TEXT NOT NULL,\n                    confirmed_at TEXT NOT NULL,\n                    cancelled_at TEXT,\n                    UNIQUE(\n                        medication_id,\n                        scheduled_date,\n                        scheduled_time\n                    )\n                )"
+  ],
+  [
+    "table",
+    "medication_reminders",
+    "medication_reminders",
+    "CREATE TABLE medication_reminders (\n                    id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    medication_id INTEGER NOT NULL,\n                    scheduled_date TEXT NOT NULL,\n                    scheduled_time TEXT NOT NULL,\n\n                    status TEXT NOT NULL DEFAULT 'pending'\n                        CHECK(status IN (\n                            'pending',\n                            'shown',\n                            'snoozed',\n                            'dismissed'\n                        )),\n\n                    shown_at TEXT,\n                    snoozed_until TEXT,\n\n                    updated_at TEXT NOT NULL\n                        DEFAULT CURRENT_TIMESTAMP,\n\n                    FOREIGN KEY(medication_id)\n                        REFERENCES medications(id)\n                        ON DELETE CASCADE,\n\n                    UNIQUE(\n                        medication_id,\n                        scheduled_date,\n                        scheduled_time\n                    )\n                )"
+  ],
+  [
+    "table",
+    "medication_schedule",
+    "medication_schedule",
+    "CREATE TABLE medication_schedule (\n                    id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    medication_id INTEGER NOT NULL,\n                    weekday INTEGER NOT NULL\n                        CHECK(weekday BETWEEN 0 AND 6),\n                    time TEXT NOT NULL,\n                    FOREIGN KEY(medication_id)\n                        REFERENCES medications(id)\n                        ON DELETE CASCADE,\n                    UNIQUE(medication_id, weekday, time)\n                )"
+  ],
+  [
+    "table",
+    "medications",
+    "medications",
+    "CREATE TABLE medications (\n                    id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    name TEXT NOT NULL,\n                    dosage TEXT NOT NULL,\n                    time TEXT NOT NULL,\n                    notes TEXT DEFAULT '',\n                    active INTEGER NOT NULL DEFAULT 1\n                        CHECK(active IN (0, 1)),\n                    created_at TEXT NOT NULL\n                        DEFAULT CURRENT_TIMESTAMP\n                , strength TEXT NOT NULL DEFAULT '', strength_unit TEXT NOT NULL DEFAULT '', dose_amount TEXT NOT NULL DEFAULT '', dose_unit TEXT NOT NULL DEFAULT '', reminder INTEGER NOT NULL DEFAULT 0)"
+  ],
+  [
+    "table",
+    "sqlite_sequence",
+    "sqlite_sequence",
+    "CREATE TABLE sqlite_sequence(name,seq)"
+  ]
+]
